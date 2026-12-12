@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SineArama | Canlı Film ve Dizi Veritabanı</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        header h1 {
+            font-size: 2.3rem;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            max-width: 760px;
+            margin: 0 auto 24px auto;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 15px 20px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(30, 41, 59, 0.75);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .search-box button {
+            padding: 15px 28px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #0284c7, #4f46e5);
+            color: #fff;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .search-box button:hover {
+            opacity: 0.9;
+        }
+
+        .status-msg {
+            text-align: center;
+            padding: 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+
+        .status-msg.error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .results-section h2 {
+            font-size: 1.15rem;
+            color: #cbd5e1;
+            margin-bottom: 14px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .movie-card {
+            background: rgba(30, 41, 59, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-4px);
+            border-color: #38bdf8;
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            background: #0f172a;
+        }
+
+        .movie-card-body {
+            padding: 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .movie-card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .movie-card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .type-pill {
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .detail-panel {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .detail-hero {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 28px;
+        }
+
+        .poster-wrapper img {
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+            background: #1e293b;
+        }
+
+        .detail-info h2 {
+            font-size: 2rem;
+            margin-bottom: 4px;
+        }
+
+        .aka-title {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .badge.rating {
+            background: rgba(234, 179, 8, 0.2);
+            color: #facc15;
+            border: 1px solid rgba(234, 179, 8, 0.4);
+        }
+
+        .badge.rank {
+            background: rgba(56, 189, 248, 0.18);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+
+        .plot-box {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            line-height: 1.65;
+            color: #e2e8f0;
+            font-size: 0.96rem;
+        }
+
+        .plot-box h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .meta-item {
+            background: rgba(30, 41, 59, 0.6);
+            padding: 12px 14px;
+            border-radius: 12px;
+        }
+
+        .meta-item span {
+            display: block;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .meta-item strong {
+            font-size: 0.95rem;
+            color: #f8fafc;
+        }
+
+        .cast-section {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .cast-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 14px;
+        }
+
+        .cast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .cast-card {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 12px;
+            padding: 12px 10px;
+            text-align: center;
+        }
+
+        .cast-card img {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 8px;
+            background: #0f172a;
+        }
+
+        .cast-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .cast-role {
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+
+        .ext-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .ext-link {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #0284c7;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.88rem;
+        }
+
+        .ext-link.wiki {
+            background: #334155;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 28px;
+        }
+
+        @media (max-width: 768px) {
+            .detail-hero {
+                grid-template-columns: 1fr;
+            }
+            .poster-wrapper {
+                max-width: 260px;
+                margin: 0 auto;
+            }
+            .search-box {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SineArama</h1>
+            <p>Film veya dizi adını yazın; afişi, oyuncuları, çekim yılı, puanı, sıralaması ve konusuna anında ulaşın.</p>
+        </header>
+
+        <form id="search-form" class="search-box">
+            <input type="text" id="search-input" placeholder="Film veya dizi adı girin (Örn: Inception, Interstellar, Breaking Bad, Kurtlar Vadisi)..." required autocomplete="off">
+            <button type="submit">Ara</button>
+        </form>
+
+        <div id="loading" class="status-msg hidden">Veriler getiriliyor...</div>
+        <div id="error-msg" class="status-msg error hidden"></div>
+
+        <!-- Detay Görünümü -->
+        <section id="detail-panel" class="detail-panel hidden">
+            <button id="back-btn" class="back-btn">← Arama Sonuçlarına Dön</button>
+            <div id="detail-content"></div>
+        </section>
+
+        <!-- Arama Sonuçları Listesi -->
+        <section id="results-section" class="results-section hidden">
+            <h2 id="results-title">Arama Sonuçları</h2>
+            <div id="results-grid" class="results-grid"></div>
+        </section>
+
+        <footer>
+            <p>Veri Kaynakları: Apple iTunes JSONP API, TVMaze API & Wikipedia API (Yerel Dosya & GitHub Pages Uyumlu)</p>
+        </footer>
+    </div>
+
+    <script>
+        const searchForm = document.getElementById("search-form");
+        const searchInput = document.getElementById("search-input");
+        const loadingEl = document.getElementById("loading");
+        const errorEl = document.getElementById("error-msg");
+        const resultsSection = document.getElementById("results-section");
+        const resultsGrid = document.getElementById("results-grid");
+        const resultsTitle = document.getElementById("results-title");
+        const detailPanel = document.getElementById("detail-panel");
+        const detailContent = document.getElementById("detail-content");
+        const backBtn = document.getElementById("back-btn");
+
+        const PLACEHOLDER_POSTER = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='450' viewBox='0 0 300 450'%3E%3Crect fill='%231e293b' width='300' height='450'/%3E%3Ctext fill='%2394a3b8' font-family='sans-serif' font-size='20' x='50%25' y='50%25' text-anchor='middle'%3EAfi%C5%9F Yok%3C/text%3E%3C/svg%3E";
+        const PLACEHOLDER_AVATAR = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect fill='%23334155' width='100' height='100'/%3E%3Ctext fill='%23cbd5e1' font-family='sans-serif' font-size='14' x='50%25' y='54%25' text-anchor='middle'%3EOyuncu%3C/text%3E%3C/svg%3E";
+
+        function showError(msg) {
+            loadingEl.classList.add("hidden");
+            errorEl.textContent = msg;
+            errorEl.classList.remove("hidden");
+        }
+
+        function stripHtml(html) {
+            if (!html) return "";
+            const div = document.createElement("div");
+            div.innerHTML = html;
+            return (div.textContent || div.innerText || "").trim();
+        }
+
+        function formatDuration(ms) {
+            if (!ms) return "Belirtilmemiş";
+            const totalMinutes = Math.round(ms / 60000);
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+            return hours > 0 ? `${hours} sa ${mins} dk` : `${mins} dk`;
+        }
+
+        // file:// protokolünde CORS engelini aşan JSONP yükleyici
+        function fetchJsonp(url) {
+            return new Promise((resolve) => {
+                const callbackName = "jsonp_cb_" + Math.round(100000 * Math.random()) + "_" + Date.now();
+                const script = document.createElement("script");
+                let finished = false;
+
+                const cleanup = () => {
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+                };
+
+                const timer = setTimeout(() => {
+                    if (!finished) {
+                        finished = true;
+                        cleanup();
+                        resolve(null);
+                    }
+                }, 8000);
+
+                window[callbackName] = (data) => {
+                    if (!finished) {
+                        finished = true;
+                        clearTimeout(timer);
+                        cleanup();
+                        resolve(data);
+                    }
+                };
+
+                script.onerror = () => {
+                    if (!finished) {
+                        finished = true;
+                        clearTimeout(timer);
+                        cleanup();
+                        resolve(null);
+                    }
+                };
+
+                const sep = url.includes("?") ? "&" : "?";
+                script.src = `${url}${sep}callback=${callbackName}`;
+                document.body.appendChild(script);
+            });
+        }
+
+        // 1. Apple iTunes Search API (JSONP ile file:// dahil her ortamda sorunsuz çalışır)
+        async function fetchItunesMovies(query) {
+            const url = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=movie&entity=movie&limit=16`;
+            const data = await fetchJsonp(url);
+            if (!data || !Array.isArray(data.results)) return [];
+
+            return data.results.map((item, idx) => ({
+                source: "movie",
+                id: item.trackId,
+                title: item.trackName,
+                year: item.releaseDate ? item.releaseDate.slice(0, 4) : "Bilinmiyor",
+                releaseDate: item.releaseDate ? item.releaseDate.slice(0, 10) : "Belirtilmemiş",
+                poster: item.artworkUrl100 ? item.artworkUrl100.replace("100x100bb", "600x600bb") : PLACEHOLDER_POSTER,
+                genre: item.primaryGenreName || "Sinema",
+                director: item.artistName || "Belirtilmemiş",
+                description: item.longDescription || item.shortDescription || "",
+                duration: formatDuration(item.trackTimeMillis),
+                country: item.country || "USA",
+                contentRating: item.contentAdvisoryRating || "Genel İzleyici",
+                storeUrl: item.trackViewUrl || "",
+                rank: idx + 1,
+                rating: null
+            }));
+        }
+
+        // 2. TVMaze API (Tam CORS destekli)
+        async function fetchTvMazeShows(query) {
+            try {
+                const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`;
+                const res = await fetch(url);
+                if (!res.ok) return [];
+                const data = await res.json();
+                return data.map((entry, idx) => {
+                    const s = entry.show;
+                    return {
+                        source: "tv",
+                        id: s.id,
+                        title: s.name,
+                        year: s.premiered ? s.premiered.slice(0, 4) : "Bilinmiyor",
+                        releaseDate: s.premiered || "Belirtilmemiş",
+                        poster: s.image?.original || s.image?.medium || PLACEHOLDER_POSTER,
+                        genre: (s.genres && s.genres.length > 0) ? s.genres.join(", ") : "Dizi / TV",
+                        director: s.network?.name || s.webChannel?.name || "TV Yapımı",
+                        description: stripHtml(s.summary),
+                        duration: s.runtime ? `${s.runtime} dk / bölüm` : (s.averageRuntime ? `${s.averageRuntime} dk / bölüm` : "Belirtilmemiş"),
+                        country: s.network?.country?.name || s.webChannel?.country?.name || "Belirtilmemiş",
+                        language: s.language || "Belirtilmemiş",
+                        status: s.status || "Bilinmiyor",
+                        storeUrl: s.url || "",
+                        imdbId: s.externals?.imdb || "",
+                        rank: s.weight ? `Popülerlik Puanı: ${s.weight}/100` : `#${idx + 1}`,
+                        rating: s.rating?.average ? `${s.rating.average} / 10` : null
+                    };
+                });
+            } catch (_) {
+                return [];
+            }
+        }
+
+        // 3. Wikipedia API (origin=* ile file:// üzerinden tam erişim)
+        async function fetchWikiFallback(query) {
+            const langs = ["tr", "en"];
+            const results = [];
+            for (const lang of langs) {
+                try {
+                    const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query + " filmi")}&gsrlimit=6&prop=pageimages|extracts&exintro&explaintext&exsentences=4&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
+                    const res = await fetch(searchUrl);
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+                    pages.forEach((p, idx) => {
+                        if (p.extract && p.extract.length > 40) {
+                            results.push({
+                                source: "movie",
+                                id: "wiki_" + p.pageid,
+                                title: p.title.replace(/\s*\(.*?\)\s*/g, ""),
+                                year: (p.extract.match(/(19\d{2}|20\d{2})/) || ["Bilinmiyor"])[0],
+                                releaseDate: (p.extract.match(/(19\d{2}|20\d{2})/) || ["Belirtilmemiş"])[0],
+                                poster: p.thumbnail?.source || PLACEHOLDER_POSTER,
+                                genre: "Sinema / Ansiklopedi Kaydı",
+                                director: "Wikipedia Kaydı",
+                                description: p.extract,
+                                duration: "Belirtilmemiş",
+                                country: lang === "tr" ? "Türkiye / Uluslararası" : "Uluslararası",
+                                contentRating: "Belirtilmemiş",
+                                storeUrl: `https://${lang}.wikipedia.org/?curid=${p.pageid}`,
+                                rank: idx + 1,
+                                rating: null
+                            });
+                        }
+                    });
+                    if (results.length > 0) break;
+                } catch (_) {}
+            }
+            return results;
+        }
+
+        async function fetchWikiSummary(title, year) {
+            const langs = ["tr", "en"];
+            for (const lang of langs) {
+                try {
+                    const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(title + " " + year + " film")}&format=json&origin=*`;
+                    const sRes = await fetch(searchUrl);
+                    const sData = await sRes.json();
+                    const firstHit = sData?.query?.search?.[0];
+                    if (firstHit) {
+                        const sumUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts|info&inprop=url&exintro&explaintext&titles=${encodeURIComponent(firstHit.title)}&format=json&origin=*`;
+                        const sumRes = await fetch(sumUrl);
+                        if (sumRes.ok) {
+                            const sumData = await sumRes.json();
+                            const page = Object.values(sumData?.query?.pages || {})[0];
+                            if (page && page.extract && page.extract.length > 60) {
+                                return {
+                                    extract: page.extract,
+                                    url: page.fullurl || "",
+                                    lang
+                                };
+                            }
+                        }
+                    }
+                } catch (_) {}
+            }
+            return null;
+        }
+
+        async function searchAll(query) {
+            errorEl.classList.add("hidden");
+            detailPanel.classList.add("hidden");
+            resultsSection.classList.add("hidden");
+            loadingEl.classList.remove("hidden");
+
+            try {
+                const [movies, shows] = await Promise.all([
+                    fetchItunesMovies(query),
+                    fetchTvMazeShows(query)
+                ]);
+
+                let combined = [...movies, ...shows];
+
+                if (combined.length === 0) {
+                    combined = await fetchWikiFallback(query);
+                }
+
+                if (combined.length === 0) {
+                    showError("Aradığınız isimle eşleşen film veya dizi bulunamadı. Farklı bir yazım deneyin.");
+                    return;
+                }
+
+                loadingEl.classList.add("hidden");
+                renderResults(combined, query);
+            } catch (err) {
+                showError("Veri alınırken beklenmeyen bir hata oluştu: " + err.message);
+            }
+        }
+
+        function renderResults(items, query) {
+            resultsTitle.textContent = `"${query}" için bulunan yapımlar (${items.length} sonuç)`;
+            resultsGrid.innerHTML = "";
+
+            items.forEach((item, index) => {
+                const card = document.createElement("div");
+                card.className = "movie-card";
+                const typeLabel = item.source === "movie" ? "Film" : "Dizi";
+                const scoreText = item.rating ? `⭐ ${item.rating}` : `#${index + 1}`;
+
+                card.innerHTML = `
+                    <img src="${item.poster}" alt="${item.title}" onerror="this.src='${PLACEHOLDER_POSTER}'">
+                    <div class="movie-card-body">
+                        <div class="movie-card-title">${item.title}</div>
+                        <div class="movie-card-meta">
+                            <span>${item.year} • <span class="type-pill">${typeLabel}</span></span>
+                            <span style="color:#facc15">${scoreText}</span>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener("click", () => openDetails(item, index + 1));
+                resultsGrid.appendChild(card);
+            });
+
+            resultsSection.classList.remove("hidden");
+        }
+
+        async function openDetails(item, listRank) {
+            loadingEl.classList.remove("hidden");
+            resultsSection.classList.add("hidden");
+            errorEl.classList.add("hidden");
+
+            try {
+                let castList = [];
+                let wikiData = null;
+
+                if (item.source === "tv") {
+                    try {
+                        const castRes = await fetch(`https://api.tvmaze.com/shows/${item.id}/cast`);
+                        if (castRes.ok) {
+                            const rawCast = await castRes.json();
+                            castList = rawCast.slice(0, 14).map(c => ({
+                                name: c.person?.name || "Oyuncu",
+                                role: c.character?.name || "",
+                                image: c.person?.image?.medium || PLACEHOLDER_AVATAR
+                            }));
+                        }
+                    } catch (_) {}
+                } else {
+                    try {
+                        const tvmSearch = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(item.title)}&embed=cast`);
+                        if (tvmSearch.ok) {
+                            const tvmObj = await tvmSearch.json();
+                            if (!item.rating && tvmObj.rating?.average) {
+                                item.rating = `${tvmObj.rating.average} / 10`;
+                            }
+                            if (tvmObj._embedded?.cast) {
+                                castList = tvmObj._embedded.cast.slice(0, 12).map(c => ({
+                                    name: c.person?.name || "Oyuncu",
+                                    role: c.character?.name || "",
+                                    image: c.person?.image?.medium || PLACEHOLDER_AVATAR
+                                }));
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                wikiData = await fetchWikiSummary(item.title, item.year);
+
+                const finalDescription = (wikiData?.lang === "tr" && wikiData.extract)
+                    ? wikiData.extract
+                    : (item.description || wikiData?.extract || "Bu yapım için özet bilgisi bulunamadı.");
+
+                const ratingDisplay = item.rating || "Puan Belirtilmemiş";
+                const rankDisplay = item.source === "tv" ? item.rank : `Arama Sıralaması: #${listRank}`;
+
+                let castHtml = "";
+                if (castList.length > 0) {
+                    castHtml = castList.map(actor => `
+                        <div class="cast-card">
+                            <img src="${actor.image}" alt="${actor.name}" onerror="this.src='${PLACEHOLDER_AVATAR}'">
+                            <div class="cast-name">${actor.name}</div>
+                            <div class="cast-role">${actor.role}</div>
+                        </div>
+                    `).join("");
+                } else {
+                    castHtml = `<p style="color:#94a3b8; font-size:0.9rem;">Bu film için ayrıntılı oyuncu kartı API'de yer almıyor; yönetmen ve başrol detayları yukarıdaki özet ve Wikipedia bağlantısında mevcuttur.</p>`;
+                }
+
+                detailContent.innerHTML = `
+                    <div class="detail-hero">
+                        <div class="poster-wrapper">
+                            <img src="${item.poster}" alt="${item.title}" onerror="this.src='${PLACEHOLDER_POSTER}'">
+                        </div>
+                        <div class="detail-info">
+                            <h2>${item.title}</h2>
+                            <p class="aka-title">${item.source === "movie" ? "Sinema Filmi" : "Televizyon / Dijital Dizi"} • ${item.year}</p>
+
+                            <div class="badges">
+                                <span class="badge rating">⭐ Puan: ${ratingDisplay}</span>
+                                <span class="badge rank">🏆 ${rankDisplay}</span>
+                                <span class="badge">📅 Çıkış: ${item.releaseDate}</span>
+                                <span class="badge">⏱️ Süre: ${item.duration}</span>
+                            </div>
+
+                            <div class="plot-box">
+                                <h3>Konusu ve Özeti</h3>
+                                <p>${finalDescription}</p>
+                            </div>
+
+                            <div class="meta-grid">
+                                <div class="meta-item">
+                                    <span>Tür</span>
+                                    <strong>${item.genre}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>${item.source === "movie" ? "Yönetmen" : "Kanal / Platform"}</span>
+                                    <strong>${item.director}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Çekim / Yayın Tarihi</span>
+                                    <strong>${item.releaseDate}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Ülke</span>
+                                    <strong>${item.country}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>${item.source === "movie" ? "Yaş Sınırı" : "Yayın Durumu"}</span>
+                                    <strong>${item.source === "movie" ? item.contentRating : item.status}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Dil</span>
+                                    <strong>${item.language || "Orijinal / Çoklu Dil"}</strong>
+                                </div>
+                            </div>
+
+                            <div class="ext-links">
+                                ${item.storeUrl ? `<a href="${item.storeUrl}" target="_blank" rel="noopener noreferrer" class="ext-link">Resmi Kaynak Sayfası ↗</a>` : ""}
+                                ${wikiData?.url ? `<a href="${wikiData.url}" target="_blank" rel="noopener noreferrer" class="ext-link wiki">Wikipedia'da Tüm Kadroyu Gör ↗</a>` : ""}
+                                ${item.imdbId ? `<a href="https://www.imdb.com/title/${item.imdbId}/" target="_blank" rel="noopener noreferrer" class="ext-link" style="background:#f5c518;color:#000">IMDb Sayfası ↗</a>` : ""}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cast-section">
+                        <h3>Oyuncu Kadrosu</h3>
+                        <div class="cast-grid">
+                            ${castHtml}
+                        </div>
+                    </div>
+                `;
+
+                detailPanel.classList.remove("hidden");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            } catch (err) {
+                showError("Detay yükleme hatası: " + err.message);
+                resultsSection.classList.remove("hidden");
+            } finally {
+                loadingEl.classList.add("hidden");
+            }
+        }
+
+        backBtn.addEventListener("click", () => {
+            detailPanel.classList.add("hidden");
+            resultsSection.classList.remove("hidden");
+        });
+
+        searchForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const q = searchInput.value.trim();
+            if (q) searchAll(q);
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            searchAll("Inception");
+        });
+    </script>
+</body>
+</html>
